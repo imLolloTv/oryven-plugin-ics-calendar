@@ -1,0 +1,17 @@
+{
+  "name": "oryven-plugin-ics-calendar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "description": "Official Oryven plugin for RFC 5545 iCalendar (.ics) export.",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "pack:zip": "bun run scripts/pack-zip.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.4",
+    "typescript": "^5.7.3"
+  }
+}

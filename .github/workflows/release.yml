@@ -1,0 +1,50 @@
+name: Release Plugin ZIP
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    name: Test, Pack ZIP & Publish Release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Install dependencies
+        run: bun install
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Run tests
+        run: bun test
+      - name: Build Oryven-ready plugin ZIP
+        id: pack
+        run: |
+          bun run pack:zip
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          VERSION_ZIP="oryven-plugin-ics-calendar-${TAG}.zip"
+          cp oryven-plugin-ics-calendar.zip "${VERSION_ZIP}"
+          sha256sum oryven-plugin-ics-calendar.zip "${VERSION_ZIP}" > SHA256SUMS.txt
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version_zip=${VERSION_ZIP}" >> "$GITHUB_OUTPUT"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.pack.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            oryven-plugin-ics-calendar.zip
+            ${{ steps.pack.outputs.version_zip }}
+            SHA256SUMS.txt
