@@ -2,7 +2,8 @@
   "id": "oryven-plugin-ics-calendar",
   "name": "ICS Calendar Export",
   "description": "Export your Oryven upcoming TV episodes and movie releases as RFC 5545 iCalendar (.ics) files for Google Calendar, Apple Calendar, and Nextcloud.",
-  "version": "1.1.0",
+  "version": "2.0.0",
+  "repositoryUrl": "https://github.com/imLolloTv/oryven-plugin-ics-calendar",
   "author": {
     "name": "imLolloTv",
     "url": "https://github.com/imLolloTv/oryven-plugin-ics-calendar"
@@ -10,8 +11,10 @@
   "oryvenVersion": {
     "min": "0.1.0"
   },
-  "sdkVersion": "0.1.0",
+  "sdkVersion": "0.2.0",
   "permissions": [
+    "api.routes",
+    "calendar.read",
     "library.read",
     "media.read",
     "ui.register"
@@ -27,23 +30,34 @@
     {
       "key": "horizonDays",
       "label": "Lookahead Window (days)",
-      "description": "How many days ahead to include in the .ics export (default: 60).",
+      "description": "How many days ahead to include in the .ics export (default: 90).",
       "type": "number",
       "required": false
     }
   ],
   "events": [],
   "jobs": [],
+  "routes": [
+    {
+      "id": "ics.feed",
+      "method": "GET",
+      "path": "/feed.ics",
+      "auth": "token",
+      "handler": "server/feed.js",
+      "description": "Subscribable RFC 5545 iCalendar feed for upcoming movie and TV releases.",
+      "rateLimitPerMinute": 60
+    }
+  ],
+  "allowedDomains": [],
   "uiExtensions": [
     {
       "id": "ics-calendar-export",
       "point": "navigation.item",
       "title": "ICS Calendar",
-      "description": "Generate and download RFC 5545 .ics calendar files from your Oryven release schedule.",
+      "description": "Generate and subscribe to RFC 5545 .ics calendar feeds from your Oryven release schedule.",
       "entryPath": "ui/index.html"
     }
   ],
   "clientScripts": [],
   "dependencies": []
 }
-

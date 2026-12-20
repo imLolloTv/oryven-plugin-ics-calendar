@@ -26,8 +26,10 @@ async function main(): Promise<void> {
     "package.json": new Uint8Array(await readFile("package.json")),
     "tsconfig.json": new Uint8Array(await readFile("tsconfig.json")),
     "README.md": new Uint8Array(await readFile("README.md")),
+    "CHANGELOG.md": new Uint8Array(await readFile("CHANGELOG.md")),
   };
   await collectFiles("src", "src", files);
+  await collectFiles("server", "server", files);
   await collectFiles("ui", "ui", files);
   const zip = createZipArchive(files);
   const outPath = "oryven-plugin-ics-calendar.zip";
