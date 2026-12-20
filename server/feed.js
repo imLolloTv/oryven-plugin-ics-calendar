@@ -19,6 +19,38 @@ function escapeIcsText(value) {
     .replace(/\r?\n/g, "\\n");
 }
 
+/**
+ * RFC 5545 §3.1: fold lines longer than 75 UTF-8 octets using CRLF + single space,
+ * never splitting multibyte UTF-8 sequences.
+ */
+export function foldIcsLine(line, maxOctets = 75) {
+  const encoder = new TextEncoder();
+  if (encoder.encode(line).length <= maxOctets) {
+    return line;
+  }
+  const chunks = [];
+  let current = "";
+  let currentBytes = 0;
+  let limit = maxOctets;
+
+  for (const ch of line) {
+    const chBytes = encoder.encode(ch).length;
+    if (currentBytes + chBytes > limit && current.length > 0) {
+      chunks.push(current);
+      current = ` ${ch}`;
+      currentBytes = 1 + chBytes;
+      limit = maxOctets;
+    } else {
+      current += ch;
+      currentBytes += chBytes;
+    }
+  }
+  if (current.length > 0) {
+    chunks.push(current);
+  }
+  return chunks.join("\r\n");
+}
+
 function formatSummary(ev) {
   const baseTitle = String(ev.title || "").trim();
   if (ev.episodeLabel) {
@@ -105,7 +137,7 @@ export async function handler(req, ctx) {
       "Content-Disposition": 'inline; filename="oryven-releases.ics"',
       "Cache-Control": "private, max-age=900",
     },
-    body: lines.join("\r\n"),
+    body: lines.map((line) => (line ? foldIcsLine(line) : line)).join("\r\n"),
   };
 }
 

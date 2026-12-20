@@ -2,7 +2,7 @@
   "id": "oryven-plugin-ics-calendar",
   "name": "ICS Calendar Export",
   "description": "Export your Oryven upcoming TV episodes and movie releases as RFC 5545 iCalendar (.ics) files for Google Calendar, Apple Calendar, and Nextcloud.",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "repositoryUrl": "https://github.com/imLolloTv/oryven-plugin-ics-calendar",
   "author": {
     "name": "imLolloTv",
